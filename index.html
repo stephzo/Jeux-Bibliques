@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jeux Bibliques</title>
+<style>
+  :root {
+    --bg: #faf6ef;
+    --card: #ffffff;
+    --ink: #2b2420;
+    --muted: #6f655c;
+    --accent: #8a4b14;
+    --accent-soft: #f3e4d2;
+    --good: #2e7d4f;
+    --good-soft: #e3f3e9;
+    --bad: #b3362f;
+    --bad-soft: #f9e4e2;
+    --line: #e6dccf;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  #app { max-width: 640px; margin: 0 auto; padding: 20px 16px 48px; }
+  header.top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  header.top h1 { font-size: 1.1rem; margin: 0; color: var(--accent); }
+  .score-pill { background: var(--accent-soft); color: var(--accent); padding: 4px 12px; border-radius: 999px; font-weight: 600; font-size: .9rem; }
+  .hero { text-align: center; padding: 24px 8px 8px; }
+  .hero h1 { font-family: Georgia, "Times New Roman", serif; font-size: 2rem; margin: 0 0 8px; color: var(--accent); }
+  .hero p { color: var(--muted); margin: 0 0 8px; }
+  .verse-of-day { font-family: Georgia, serif; font-style: italic; background: var(--card); border-left: 4px solid var(--accent); padding: 12px 16px; border-radius: 8px; margin: 16px 0 24px; text-align: left; }
+  .verse-of-day small { display: block; font-style: normal; color: var(--muted); margin-top: 6px; }
+  .menu { display: grid; gap: 12px; }
+  .menu-card {
+    display: block; width: 100%; text-align: left; border: 1px solid var(--line); background: var(--card);
+    border-radius: 14px; padding: 16px; cursor: pointer; font: inherit; color: inherit;
+  }
+  .menu-card:hover, .menu-card:focus-visible { border-color: var(--accent); outline: none; }
+  .menu-card .icon { font-size: 1.6rem; }
+  .menu-card h2 { font-size: 1.1rem; margin: 4px 0; }
+  .menu-card p { margin: 0; color: var(--muted); font-size: .95rem; }
+  .menu-card .best { margin-top: 6px; font-size: .85rem; color: var(--accent); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 14px; }
+  .progress { color: var(--muted); font-size: .9rem; margin-bottom: 8px; }
+  .bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin-bottom: 14px; }
+  .bar > span { display: block; height: 100%; background: var(--accent); }
+  .question { font-size: 1.15rem; font-weight: 600; margin: 0 0 14px; }
+  .options { display: grid; gap: 10px; }
+  .opt {
+    width: 100%; text-align: left; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line);
+    background: #fff; font: inherit; color: inherit; cursor: pointer;
+  }
+  .opt:hover:not(:disabled) { border-color: var(--accent); }
+  .opt.correct { background: var(--good-soft); border-color: var(--good); }
+  .opt.wrong { background: var(--bad-soft); border-color: var(--bad); }
+  .opt:disabled { cursor: default; }
+  .feedback { margin-top: 14px; }
+  .verdict { font-weight: 700; margin-bottom: 8px; }
+  .verdict.good { color: var(--good); }
+  .verdict.bad { color: var(--bad); }
+  .scripture { font-family: Georgia, serif; background: var(--accent-soft); padding: 12px 14px; border-radius: 10px; margin: 10px 0; }
+  .scripture .ref { display: block; font-family: system-ui, sans-serif; font-weight: 700; font-size: .85rem; color: var(--accent); margin-bottom: 4px; }
+  .teaching h3 { font-size: .95rem; margin: 12px 0 4px; color: var(--accent); }
+  .teaching p { margin: 0 0 6px; }
+  .btn {
+    display: inline-block; border: none; background: var(--accent); color: #fff; padding: 12px 18px; border-radius: 10px;
+    font: inherit; font-weight: 600; cursor: pointer; margin-top: 12px;
+  }
+  .btn.secondary { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .levels { display: grid; gap: 10px; }
+  .clues { list-style: none; padding: 0; margin: 0 0 12px; }
+  .clues li { padding: 10px 12px; border-radius: 10px; background: var(--accent-soft); margin-bottom: 8px; }
+  .clues li b { color: var(--accent); }
+  .blank { display: inline-block; min-width: 80px; border-bottom: 2px solid var(--accent); text-align: center; font-weight: 700; color: var(--accent); }
+  .verse-text { font-family: Georgia, serif; font-size: 1.15rem; margin: 0 0 14px; }
+  .result { text-align: center; }
+  .result .big { font-size: 2.6rem; font-weight: 800; color: var(--accent); margin: 8px 0; }
+  .muted { color: var(--muted); }
+  footer { text-align: center; color: var(--muted); font-size: .8rem; margin-top: 32px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<footer>Citations bibliques : version Louis Segond 1910.</footer>
+
+<script>
+// ============================================================
+//  CONTENU — tout le contenu des jeux est ici, facile à enrichir
+// ============================================================
+
+const VERSETS_DU_JOUR = [
+  { ref: "Psaume 119:105", texte: "Ta parole est une lampe à mes pieds, Et une lumière sur mon sentier." },
+  { ref: "Josué 1:9", texte: "Ne t'ai-je pas donné cet ordre: Fortifie-toi et prends courage? Ne t'effraie point et ne t'épouvante point, car l'Éternel, ton Dieu, est avec toi dans tout ce que tu entreprendras." },
+  { ref: "Matthieu 4:4", texte: "L'homme ne vivra pas de pain seulement, mais de toute parole qui sort de la bouche de Dieu." },
+  { ref: "Ésaïe 40:31", texte: "Mais ceux qui se confient en l'Éternel renouvellent leur force. Ils prennent le vol comme les aigles." },
+  { ref: "Michée 6:8", texte: "Ce que l'Éternel demande de toi, C'est que tu pratiques la justice, Que tu aimes la miséricorde, Et que tu marches humblement avec ton Dieu." }
+];
+
+// ---------- 1. QUIZ ----------
+const QUIZ = [
+  // FACILE
+  { niveau: "facile", q: "Qui a construit l'arche pour échapper au déluge ?",
+    options: ["Noé", "Abraham", "Moïse", "Élie"], bonne: 0,
+    ref: "Hébreux 11:7",
+    verset: "C'est par la foi que Noé, divinement averti des choses qu'on ne voyait pas encore, et saisi d'une crainte respectueuse, construisit une arche pour sauver sa famille.",
+    enseignement: "Noé a obéi avant de voir la pluie. La foi ne consiste pas à attendre que tout soit visible ; elle répond à la parole de Dieu même quand les autres se moquent.",
+    application: "Y a-t-il une chose que Dieu te demande et que tu repousses parce que tu ne vois pas encore le résultat ?" },
+  { niveau: "facile", q: "Dans quelle ville Jésus est-il né ?",
+    options: ["Nazareth", "Jérusalem", "Bethléhem", "Capernaüm"], bonne: 2,
+    ref: "Matthieu 2:1",
+    verset: "Jésus étant né à Bethléhem en Judée, au temps du roi Hérode, voici des mages d'Orient arrivèrent à Jérusalem.",
+    enseignement: "Le prophète Michée avait annoncé que le Messie viendrait de Bethléhem (Michée 5:1), plus de 700 ans à l'avance. Dieu tient ses promesses, même sur des siècles.",
+    application: "Les promesses que Dieu t'a faites ne sont pas oubliées parce qu'elles tardent." },
+  { niveau: "facile", q: "Combien de disciples Jésus a-t-il établis pour être avec lui ?",
+    options: ["7", "10", "12", "70"], bonne: 2,
+    ref: "Marc 3:14",
+    verset: "Il en établit douze, pour les avoir avec lui, et pour les envoyer prêcher.",
+    enseignement: "Remarque l'ordre : d'abord « pour les avoir avec lui », ensuite « pour les envoyer ». Le service naît de la communion avec Jésus.",
+    application: "Avant de faire beaucoup pour Dieu, prends du temps avec lui." },
+  { niveau: "facile", q: "Qui a vaincu le géant Goliath ?",
+    options: ["Saül", "Jonathan", "Samson", "David"], bonne: 3,
+    ref: "1 Samuel 17:45",
+    verset: "Tu marches contre moi avec l'épée, la lance et le javelot; et moi, je marche contre toi au nom de l'Éternel des armées.",
+    enseignement: "La force de David n'était pas sa fronde mais sa confiance dans le nom de l'Éternel. Il avait appris à faire confiance à Dieu en gardant les brebis (1 Samuel 17:37).",
+    application: "Tes victoires cachées d'aujourd'hui préparent tes combats de demain." },
+  { niveau: "facile", q: "Quel est le premier livre de la Bible ?",
+    options: ["Exode", "Genèse", "Matthieu", "Psaumes"], bonne: 1,
+    ref: "Genèse 1:1",
+    verset: "Au commencement, Dieu créa les cieux et la terre.",
+    enseignement: "La Bible ne commence pas par prouver Dieu : elle l'affirme. Tout ce qui existe a un Créateur, et donc un sens.",
+    application: "Ta vie n'est pas un accident : tu as été voulu par Dieu." },
+
+  // MOYEN
+  { niveau: "moyen", q: "Combien de jours Jésus a-t-il jeûné dans le désert avant d'être tenté ?",
+    options: ["7 jours", "12 jours", "40 jours", "3 jours"], bonne: 2,
+    ref: "Matthieu 4:4",
+    verset: "Il est écrit: L'homme ne vivra pas de pain seulement, mais de toute parole qui sort de la bouche de Dieu.",
+    enseignement: "Après 40 jours de jeûne (Matthieu 4:2), Jésus a répondu à chaque tentation par « Il est écrit ». Son arme était la Parole de Dieu connue et gardée dans le cœur.",
+    application: "Quels versets connais-tu par cœur pour résister au moment de la tentation ?" },
+  { niveau: "moyen", q: "Quel disciple a renié Jésus trois fois ?",
+    options: ["Judas", "Thomas", "Pierre", "Jean"], bonne: 2,
+    ref: "Jean 21:17",
+    verset: "Il lui dit pour la troisième fois: Simon, fils de Jonas, m'aimes-tu? ... Jésus lui dit: Pais mes brebis.",
+    enseignement: "Pierre a renié trois fois, et Jésus l'a restauré par trois questions. L'échec n'est pas la fin quand on revient à Jésus : il redonne une mission.",
+    application: "Si tu es tombé, Jésus ne t'appelle pas à te cacher mais à revenir à lui." },
+  { niveau: "moyen", q: "Quel prophète a été englouti par un grand poisson ?",
+    options: ["Jonas", "Ézéchiel", "Élisée", "Osée"], bonne: 0,
+    ref: "Jonas 2:1",
+    verset: "L'Éternel fit venir un grand poisson pour engloutir Jonas, et Jonas fut dans le ventre du poisson trois jours et trois nuits.",
+    enseignement: "Jonas fuyait l'appel de Dieu. Dieu l'a arrêté non pour le détruire mais pour le ramener. Jésus lui-même a cité ce signe pour annoncer sa résurrection (Matthieu 12:40).",
+    application: "Fuir Dieu coûte toujours plus cher que lui obéir." },
+  { niveau: "moyen", q: "Selon l'Évangile de Jean, quel fut le premier miracle de Jésus ?",
+    options: ["La multiplication des pains", "L'eau changée en vin", "La guérison d'un aveugle", "La marche sur l'eau"], bonne: 1,
+    ref: "Jean 2:11",
+    verset: "Tel fut, à Cana en Galilée, le premier des miracles que fit Jésus. Il manifesta sa gloire, et ses disciples crurent en lui.",
+    enseignement: "Marie a dit aux serviteurs : « Faites ce qu'il vous dira » (Jean 2:5). Le miracle est arrivé par une obéissance simple : remplir des vases d'eau.",
+    application: "Fais ce qu'il te dit, même quand cela paraît ordinaire." },
+  { niveau: "moyen", q: "Qui a succédé à Moïse pour conduire Israël ?",
+    options: ["Aaron", "Caleb", "Josué", "Gédéon"], bonne: 2,
+    ref: "Josué 1:9",
+    verset: "Ne t'ai-je pas donné cet ordre: Fortifie-toi et prends courage? Ne t'effraie point et ne t'épouvante point, car l'Éternel, ton Dieu, est avec toi dans tout ce que tu entreprendras.",
+    enseignement: "Josué a hérité d'une mission immense. Dieu ne lui a pas promis une tâche facile, mais sa présence. Le courage vient de la présence de Dieu, pas de l'absence de difficulté.",
+    application: "Face à une nouvelle responsabilité, appuie-toi sur « l'Éternel est avec toi »." },
+
+  // DIFFICILE
+  { niveau: "difficile", q: "Quel roi a demandé à Dieu la sagesse plutôt que la richesse ?",
+    options: ["David", "Salomon", "Ézéchias", "Josias"], bonne: 1,
+    ref: "1 Rois 3:9",
+    verset: "Accorde donc à ton serviteur un cœur intelligent pour juger ton peuple, pour discerner le bien du mal!",
+    enseignement: "Salomon a demandé ce qui servirait les autres, et Dieu lui a donné en plus ce qu'il n'avait pas demandé. Jacques 1:5 nous invite aussi à demander la sagesse.",
+    application: "Demande à Dieu la sagesse pour la décision que tu dois prendre en ce moment." },
+  { niveau: "difficile", q: "Sur quel mont Élie a-t-il affronté les prophètes de Baal ?",
+    options: ["Le mont Sinaï", "Le mont des Oliviers", "Le mont Carmel", "Le mont Hermon"], bonne: 2,
+    ref: "1 Rois 18:21",
+    verset: "Jusqu'à quand clocherez-vous des deux côtés? Si l'Éternel est Dieu, allez après lui; si c'est Baal, allez après lui!",
+    enseignement: "Le vrai problème d'Israël n'était pas d'avoir rejeté Dieu, mais de vouloir servir Dieu et Baal à la fois. Dieu demande un cœur entier.",
+    application: "Y a-t-il un domaine où tu « cloches des deux côtés » ?" },
+  { niveau: "difficile", q: "Qui était le père de Jean-Baptiste ?",
+    options: ["Joseph", "Zacharie", "Siméon", "Élisabeth"], bonne: 1,
+    ref: "Luc 1:13",
+    verset: "Ne crains point, Zacharie; car ta prière a été exaucée. Ta femme Élisabeth t'enfantera un fils, et tu lui donneras le nom de Jean.",
+    enseignement: "Zacharie et Élisabeth avaient prié pendant des années. Dieu a répondu au moment où il allait préparer la venue du Messie. Le temps de Dieu n'est pas un refus.",
+    application: "Continue de prier : une réponse tardive fait parfois partie d'un plan plus grand." },
+  { niveau: "difficile", q: "Combien de qualités compte le fruit de l'Esprit dans Galates 5:22-23 ?",
+    options: ["7", "9", "10", "12"], bonne: 1,
+    ref: "Galates 5:22-23",
+    verset: "Mais le fruit de l'Esprit, c'est l'amour, la joie, la paix, la patience, la bonté, la bénignité, la fidélité, la douceur, la tempérance.",
+    enseignement: "Paul dit « le fruit » au singulier : ce ne sont pas neuf options au choix, mais un seul caractère, celui de Christ, que l'Esprit forme en nous.",
+    application: "Quelle facette de ce fruit le Saint-Esprit veut-il développer en toi cette semaine ?" },
+  { niveau: "difficile", q: "Combien de livres compte la Bible (canon protestant) ?",
+    options: ["66", "73", "39", "27"], bonne: 0,
+    ref: "2 Timothée 3:16",
+    verset: "Toute Écriture est inspirée de Dieu, et utile pour enseigner, pour convaincre, pour corriger, pour instruire dans la justice.",
+    enseignement: "66 livres (39 dans l'Ancien Testament, 27 dans le Nouveau), écrits par une quarantaine d'auteurs sur environ 1 500 ans, et pourtant un seul message : Dieu sauve par Jésus-Christ.",
+    application: "Lis la Bible comme une seule histoire qui mène à Jésus." }
+];
+
+// ---------- 2. VERSETS À COMPLÉTER ----------
+const VERSETS = [
+  { ref: "Jean 3:16", avant: "Car Dieu a tant aimé le monde qu'il a donné son Fils unique, afin que quiconque", mot: "croit", apres: "en lui ne périsse point, mais qu'il ait la vie éternelle.",
+    options: ["croit", "prie", "travaille", "espère"],
+    enseignement: "Le salut n'est pas une récompense pour nos efforts : il est reçu en croyant. « Quiconque » signifie que personne n'est exclu." },
+  { ref: "Psaume 23:1", avant: "L'Éternel est mon", mot: "berger", apres: ": je ne manquerai de rien.",
+    options: ["roi", "berger", "rocher", "père"],
+    enseignement: "Un berger guide, nourrit et protège. David, lui-même berger, savait ce que ses brebis attendaient de lui, et il a trouvé tout cela en Dieu." },
+  { ref: "Philippiens 4:13", avant: "Je puis tout par celui qui me", mot: "fortifie", apres: ".",
+    options: ["bénit", "fortifie", "connaît", "appelle"],
+    enseignement: "Paul écrit cela depuis la prison. Ce n'est pas une promesse de réussir tout ce qu'on veut, mais la force de rester fidèle dans l'abondance comme dans le manque (Philippiens 4:12)." },
+  { ref: "Proverbes 3:5", avant: "Confie-toi en l'Éternel de tout ton cœur, Et ne t'appuie pas sur ta", mot: "sagesse", apres: ";",
+    options: ["force", "famille", "sagesse", "richesse"],
+    enseignement: "Faire confiance à Dieu « de tout ton cœur » veut dire ne pas garder un plan B secret. Le verset suivant promet : « il aplanira tes sentiers »." },
+  { ref: "Matthieu 6:33", avant: "Cherchez premièrement le royaume et la", mot: "justice", apres: "de Dieu; et toutes ces choses vous seront données par-dessus.",
+    options: ["paix", "justice", "gloire", "volonté"],
+    enseignement: "Jésus ne dit pas que nos besoins ne comptent pas : il parle de priorité. Quand Dieu est premier, le reste trouve sa place." },
+  { ref: "Hébreux 11:1", avant: "Or la foi est une ferme", mot: "assurance", apres: "des choses qu'on espère, une démonstration de celles qu'on ne voit pas.",
+    options: ["assurance", "émotion", "habitude", "promesse"],
+    enseignement: "La foi n'est pas un sentiment vague : c'est une certitude fondée sur la fidélité de Dieu. Tout Hébreux 11 montre des hommes et des femmes qui ont agi sur cette certitude." },
+  { ref: "Éphésiens 2:8", avant: "Car c'est par la", mot: "grâce", apres: "que vous êtes sauvés, par le moyen de la foi. Et cela ne vient pas de vous, c'est le don de Dieu.",
+    options: ["loi", "grâce", "force", "prière"],
+    enseignement: "La grâce est la faveur que nous ne méritons pas. Le verset 10 ajoute que nous sommes sauvés pour faire de bonnes œuvres, pas par elles." },
+  { ref: "Jean 14:6", avant: "Jésus lui dit: Je suis le chemin, la", mot: "vérité", apres: ", et la vie. Nul ne vient au Père que par moi.",
+    options: ["lumière", "vérité", "porte", "paix"],
+    enseignement: "Jésus ne dit pas qu'il montre un chemin : il dit qu'il est le chemin. Le christianisme est d'abord une relation avec une personne." },
+  { ref: "1 Jean 1:9", avant: "Si nous confessons nos péchés, il est fidèle et", mot: "juste", apres: "pour nous les pardonner, et pour nous purifier de toute iniquité.",
+    options: ["bon", "juste", "lent", "grand"],
+    enseignement: "Dieu pardonne parce qu'il est « juste » : la dette a été payée à la croix. Le pardon n'est donc pas incertain, il est garanti à celui qui confesse." },
+  { ref: "Romains 12:2", avant: "Ne vous conformez pas au siècle présent, mais soyez transformés par le renouvellement de l'", mot: "intelligence", apres: ", afin que vous discerniez quelle est la volonté de Dieu.",
+    options: ["esprit", "intelligence", "église", "cœur"],
+    enseignement: "La transformation commence par la manière de penser. Nourrir sa pensée de la Parole, c'est apprendre à voir le monde comme Dieu le voit." }
+];
+
+// ---------- 3. QUI SUIS-JE ? ----------
+const PERSONNAGES = [
+  { nom: "Abraham",
+    indices: ["J'ai quitté mon pays sans savoir où j'allais.", "Dieu m'a promis une descendance aussi nombreuse que les étoiles.", "J'ai eu un fils à 100 ans.", "Je suis appelé « l'ami de Dieu » et le père des croyants."],
+    autres: ["Isaac", "Jacob", "Noé"],
+    ref: "Genèse 15:6", verset: "Abram eut confiance en l'Éternel, qui le lui imputa à justice.",
+    enseignement: "Abraham a été déclaré juste parce qu'il a cru, bien avant la loi de Moïse. Paul s'appuie sur ce verset pour montrer que le salut est par la foi (Romains 4:3)." },
+  { nom: "Moïse",
+    indices: ["Bébé, j'ai été caché dans une corbeille sur le Nil.", "J'ai grandi dans le palais du Pharaon.", "Dieu m'a parlé depuis un buisson ardent.", "J'ai reçu les dix commandements sur le mont Sinaï."],
+    autres: ["Aaron", "Josué", "Joseph"],
+    ref: "Exode 3:12", verset: "Dieu dit: Je serai avec toi.",
+    enseignement: "Moïse a avancé toutes ses excuses : « Qui suis-je ? », « Je n'ai pas la parole facile ». Dieu n'a pas répondu en le flattant, mais en promettant sa présence." },
+  { nom: "Ruth",
+    indices: ["Je suis une étrangère, venue du pays de Moab.", "Je suis restée fidèle à ma belle-mère après la mort de mon mari.", "J'ai glané des épis dans le champ de Boaz.", "Je suis l'arrière-grand-mère du roi David."],
+    autres: ["Esther", "Naomi", "Rahab"],
+    ref: "Ruth 1:16", verset: "Où tu iras j'irai, où tu demeureras je demeurerai; ton peuple sera mon peuple, et ton Dieu sera mon Dieu.",
+    enseignement: "Une étrangère entre dans la lignée du Messie (Matthieu 1:5). La fidélité dans les petites choses et l'attachement au vrai Dieu ouvrent des portes que nul n'imagine." },
+  { nom: "Daniel",
+    indices: ["J'ai été emmené en captivité à Babylone dans ma jeunesse.", "J'ai refusé de me souiller avec les mets du roi.", "Dieu m'a donné d'interpréter les songes des rois.", "J'ai passé une nuit dans la fosse aux lions."],
+    autres: ["Ézéchiel", "Néhémie", "Jérémie"],
+    ref: "Daniel 6:10", verset: "Trois fois le jour il se mettait à genoux, il priait, et il louait son Dieu, comme il le faisait auparavant.",
+    enseignement: "« Comme il le faisait auparavant » : la fidélité de Daniel dans l'épreuve venait d'une habitude de prière bâtie bien avant la crise." },
+  { nom: "Esther",
+    indices: ["Je suis orpheline, élevée par mon cousin Mardochée.", "Je suis devenue reine de Perse.", "J'ai demandé à mon peuple de jeûner trois jours pour moi.", "Je suis allée vers le roi sans être appelée, au péril de ma vie."],
+    autres: ["Ruth", "Débora", "Anne"],
+    ref: "Esther 4:14", verset: "Et qui sait si ce n'est pas pour un temps comme celui-ci que tu es parvenue à la royauté?",
+    enseignement: "Le nom de Dieu n'apparaît pas une seule fois dans le livre d'Esther, et pourtant sa main est partout. Dieu place ses enfants là où ils sont pour un but." },
+  { nom: "Joseph",
+    indices: ["Mes frères étaient jaloux de ma tunique de plusieurs couleurs.", "J'ai été vendu comme esclave en Égypte.", "J'ai été emprisonné injustement.", "Je suis devenu gouverneur de l'Égypte et j'ai sauvé ma famille de la famine."],
+    autres: ["Benjamin", "Moïse", "Daniel"],
+    ref: "Genèse 50:20", verset: "Vous aviez médité de me faire du mal: Dieu l'a changé en bien.",
+    enseignement: "Joseph a pardonné à ceux qui l'avaient trahi, parce qu'il voyait la main de Dieu au-dessus de leur méchanceté. Le pardon libère celui qui pardonne." },
+  { nom: "Pierre",
+    indices: ["J'étais pêcheur sur le lac de Galilée.", "J'ai marché sur l'eau, puis j'ai commencé à enfoncer.", "J'ai renié mon maître trois fois.", "J'ai prêché à la Pentecôte et trois mille personnes ont cru."],
+    autres: ["André", "Jean", "Jacques"],
+    ref: "Matthieu 16:16", verset: "Simon Pierre répondit: Tu es le Christ, le Fils du Dieu vivant.",
+    enseignement: "Le même homme qui a renié Jésus est devenu une colonne de l'Église. Le Saint-Esprit transforme la faiblesse en audace (Actes 4:13)." },
+  { nom: "Paul",
+    indices: ["Je persécutais l'Église.", "Jésus m'est apparu sur le chemin de Damas.", "J'ai fait plusieurs voyages missionnaires.", "J'ai écrit de nombreuses lettres du Nouveau Testament."],
+    autres: ["Barnabas", "Timothée", "Silas"],
+    ref: "Galates 2:20", verset: "J'ai été crucifié avec Christ; et si je vis, ce n'est plus moi qui vis, c'est Christ qui vit en moi.",
+    enseignement: "Personne n'est trop loin pour la grâce de Dieu. Celui qui détruisait l'Église est devenu l'un de ses plus grands bâtisseurs." }
+];
+
+// ============================================================
+//  MOTEUR DE JEU
+// ============================================================
+
+const app = document.getElementById("app");
+let partie = null;
+
+function melanger(tab) {
+  const t = tab.slice();
+  for (let i = t.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [t[i], t[j]] = [t[j], t[i]];
+  }
+  return t;
+}
+
+function lireRecord(cle) {
+  try { return parseInt(localStorage.getItem("record-" + cle) || "0", 10); } catch (e) { return 0; }
+}
+function ecrireRecord(cle, val) {
+  try { if (val > lireRecord(cle)) localStorage.setItem("record-" + cle, String(val)); } catch (e) {}
+}
+
+function entete(titre) {
+  return `<header class="top">
+    <button class="btn secondary" style="margin:0;padding:6px 12px" onclick="menu()">← Menu</button>
+    <h1>${titre}</h1>
+    <span class="score-pill">${partie ? partie.score : 0} pts</span>
+  </header>`;
+}
+
+function blocEcriture(ref, texte) {
+  return `<div class="scripture"><span class="ref">${ref}</span>« ${texte} »</div>`;
+}
+
+function barre(i, total) {
+  return `<div class="progress">${i + 1} / ${total}</div>
+    <div class="bar"><span style="width:${(i / total) * 100}%"></span></div>`;
+}
+
+// ---------- MENU ----------
+function menu() {
+  partie = null;
+  const v = VERSETS_DU_JOUR[new Date().getDate() % VERSETS_DU_JOUR.length];
+  const rec = k => { const r = lireRecord(k); return r ? `<div class="best">Meilleur score : ${r} pts</div>` : ""; };
+  app.innerHTML = `
+    <div class="hero">
+      <h1>Jeux Bibliques</h1>
+      <p>Jouer, apprendre et méditer la Parole de Dieu</p>
+    </div>
+    <div class="verse-of-day">« ${v.texte} »<small>${v.ref}</small></div>
+    <div class="menu">
+      <button class="menu-card" onclick="choisirNiveau()">
+        <div class="icon">📖</div><h2>Quiz biblique</h2>
+        <p>Questions par niveau, avec le verset et un enseignement à chaque réponse.</p>${rec("quiz")}
+      </button>
+      <button class="menu-card" onclick="demarrerVersets()">
+        <div class="icon">✍️</div><h2>Versets à compléter</h2>
+        <p>Retrouve le mot manquant et grave la Parole dans ton cœur.</p>${rec("versets")}
+      </button>
+      <button class="menu-card" onclick="demarrerQuiSuisJe()">
+        <div class="icon">🕵️</div><h2>Qui suis-je ?</h2>
+        <p>Devine le personnage biblique avec le moins d'indices possible.</p>${rec("quisuisje")}
+      </button>
+    </div>`;
+  window.scrollTo(0, 0);
+}
+
+// ---------- QUIZ ----------
+function choisirNiveau() {
+  partie = null;
+  app.innerHTML = `${entete("Quiz biblique")}
+    <div class="card">
+      <p class="question">Choisis un niveau</p>
+      <div class="levels">
+        <button class="opt" onclick="demarrerQuiz('facile')">🌱 Facile <span class="muted">— pour tous, enfants compris</span></button>
+        <button class="opt" onclick="demarrerQuiz('moyen')">🌿 Moyen <span class="muted">— pour ceux qui lisent la Bible</span></button>
+        <button class="opt" onclick="demarrerQuiz('difficile')">🌳 Difficile <span class="muted">— pour approfondir</span></button>
+        <button class="opt" onclick="demarrerQuiz('tous')">🔀 Tous niveaux mélangés</button>
+      </div>
+    </div>`;
+}
+
+function demarrerQuiz(niveau) {
+  const liste = niveau === "tous" ? QUIZ : QUIZ.filter(q => q.niveau === niveau);
+  partie = { jeu: "quiz", items: melanger(liste).slice(0, 10), i: 0, score: 0, bonnes: 0 };
+  afficherQuestion();
+}
+
+function afficherQuestion() {
+  const q = partie.items[partie.i];
+  const ordre = melanger(q.options.map((t, idx) => ({ t, idx })));
+  app.innerHTML = `${entete("Quiz biblique")}
+    <div class="card">
+      ${barre(partie.i, partie.items.length)}
+      <p class="question">${q.q}</p>
+      <div class="options">${ordre.map(o => `<button class="opt" data-idx="${o.idx}" onclick="repondreQuiz(${o.idx})">${o.t}</button>`).join("")}</div>
+      <div id="fb"></div>
+    </div>`;
+  window.scrollTo(0, 0);
+}
+
+function repondreQuiz(choix) {
+  const q = partie.items[partie.i];
+  const ok = choix === q.bonne;
+  if (ok) { partie.score += 10; partie.bonnes++; }
+  marquerOptions(q.bonne, choix);
+  document.getElementById("fb").innerHTML = `<div class="feedback">
+      <div class="verdict ${ok ? "good" : "bad"}">${ok ? "Bonne réponse ! +10" : "Pas tout à fait. La réponse était : " + q.options[q.bonne]}</div>
+      ${blocEcriture(q.ref, q.verset)}
+      <div class="teaching"><h3>Enseignement</h3><p>${q.enseignement}</p>
+      <h3>Pour ma vie</h3><p>${q.application}</p></div>
+      <button class="btn" onclick="suivant(afficherQuestion)">${partie.i + 1 < partie.items.length ? "Question suivante →" : "Voir mon résultat"}</button>
+    </div>`;
+  majScore();
+}
+
+// ---------- VERSETS ----------
+function demarrerVersets() {
+  partie = { jeu: "versets", items: melanger(VERSETS), i: 0, score: 0, bonnes: 0 };
+  afficherVerset();
+}
+
+function afficherVerset() {
+  const v = partie.items[partie.i];
+  const bonneIdx = v.options.indexOf(v.mot);
+  const ordre = melanger(v.options.map((t, idx) => ({ t, idx })));
+  app.innerHTML = `${entete("Versets à compléter")}
+    <div class="card">
+      ${barre(partie.i, partie.items.length)}
+      <p class="muted" style="margin:0 0 6px"><b>${v.ref}</b></p>
+      <p class="verse-text">« ${v.avant} <span class="blank" id="trou">?</span> ${v.apres} »</p>
+      <div class="options">${ordre.map(o => `<button class="opt" data-idx="${o.idx}" onclick="repondreVerset(${o.idx}, ${bonneIdx})">${o.t}</button>`).join("")}</div>
+      <div id="fb"></div>
+    </div>`;
+  window.scrollTo(0, 0);
+}
+
+function repondreVerset(choix, bonne) {
+  const v = partie.items[partie.i];
+  const ok = choix === bonne;
+  if (ok) { partie.score += 10; partie.bonnes++; }
+  marquerOptions(bonne, choix);
+  document.getElementById("trou").textContent = v.mot;
+  document.getElementById("fb").innerHTML = `<div class="feedback">
+      <div class="verdict ${ok ? "good" : "bad"}">${ok ? "Exact ! +10" : "Le mot était : « " + v.mot + " »"}</div>
+      <div class="teaching"><h3>Méditation</h3><p>${v.enseignement}</p></div>
+      <p class="muted">Astuce : relis le verset à voix haute deux fois pour le mémoriser.</p>
+      <button class="btn" onclick="suivant(afficherVerset)">${partie.i + 1 < partie.items.length ? "Verset suivant →" : "Voir mon résultat"}</button>
+    </div>`;
+  majScore();
+}
+
+// ---------- QUI SUIS-JE ----------
+function demarrerQuiSuisJe() {
+  partie = { jeu: "quisuisje", items: melanger(PERSONNAGES), i: 0, score: 0, bonnes: 0, indice: 1 };
+  afficherPersonnage();
+}
+
+function afficherPersonnage() {
+  const p = partie.items[partie.i];
+  if (!p._ordre) p._ordre = melanger([p.nom, ...p.autres]);
+  const points = 50 - partie.indice * 10;
+  const plus = partie.indice < p.indices.length;
+  app.innerHTML = `${entete("Qui suis-je ?")}
+    <div class="card">
+      ${barre(partie.i, partie.items.length)}
+      <p class="question">Qui suis-je ? <span class="muted" style="font-weight:400">(${points} pts en jeu)</span></p>
+      <ul class="clues">${p.indices.slice(0, partie.indice).map((t, k) => `<li><b>Indice ${k + 1} :</b> ${t}</li>`).join("")}</ul>
+      ${plus ? `<button class="btn secondary" style="margin:0 0 12px" onclick="partie.indice++; afficherPersonnage()">Indice suivant (−10 pts)</button>` : ""}
+      <div class="options">${p._ordre.map(n => `<button class="opt" data-nom="${n}" onclick="repondrePersonnage('${n}')">${n}</button>`).join("")}</div>
+      <div id="fb"></div>
+    </div>`;
+}
+
+function repondrePersonnage(nom) {
+  const p = partie.items[partie.i];
+  const ok = nom === p.nom;
+  const gain = ok ? 50 - partie.indice * 10 : 0;
+  if (ok) { partie.score += gain; partie.bonnes++; }
+  document.querySelectorAll(".opt").forEach(b => {
+    b.disabled = true;
+    if (b.dataset.nom === p.nom) b.classList.add("correct");
+    else if (b.dataset.nom === nom) b.classList.add("wrong");
+  });
+  document.querySelectorAll(".btn.secondary").forEach(b => { if (b.textContent.startsWith("Indice")) b.remove(); });
+  document.getElementById("fb").innerHTML = `<div class="feedback">
+      <div class="verdict ${ok ? "good" : "bad"}">${ok ? `Bravo, c'est ${p.nom} ! +${gain}` : `C'était ${p.nom}.`}</div>
+      ${blocEcriture(p.ref, p.verset)}
+      <div class="teaching"><h3>Enseignement</h3><p>${p.enseignement}</p></div>
+      <button class="btn" onclick="partie.indice = 1; suivant(afficherPersonnage)">${partie.i + 1 < partie.items.length ? "Personnage suivant →" : "Voir mon résultat"}</button>
+    </div>`;
+  majScore();
+}
+
+// ---------- COMMUN ----------
+function marquerOptions(bonne, choix) {
+  document.querySelectorAll(".opt").forEach(b => {
+    const idx = parseInt(b.dataset.idx, 10);
+    b.disabled = true;
+    if (idx === bonne) b.classList.add("correct");
+    else if (idx === choix) b.classList.add("wrong");
+  });
+}
+
+function majScore() {
+  const pill = document.querySelector(".score-pill");
+  if (pill) pill.textContent = partie.score + " pts";
+}
+
+function suivant(afficher) {
+  partie.i++;
+  if (partie.i < partie.items.length) afficher();
+  else resultat();
+}
+
+function resultat() {
+  const total = partie.items.length;
+  ecrireRecord(partie.jeu, partie.score);
+  const ratio = partie.bonnes / total;
+  const message = ratio === 1 ? "Parfait ! Continue de te nourrir de la Parole."
+    : ratio >= 0.7 ? "Très bien ! Tu connais bien les Écritures."
+    : ratio >= 0.4 ? "Bon travail. Chaque partie te fait grandir."
+    : "Ne te décourage pas : relis les enseignements et réessaie.";
+  const rejouer = { quiz: "choisirNiveau()", versets: "demarrerVersets()", quisuisje: "demarrerQuiSuisJe()" }[partie.jeu];
+  app.innerHTML = `${entete("Résultat")}
+    <div class="card result">
+      <p class="muted">Bonnes réponses : ${partie.bonnes} / ${total}</p>
+      <div class="big">${partie.score} pts</div>
+      <p>${message}</p>
+      ${blocEcriture("Josué 1:8", "Que ce livre de la loi ne s'éloigne point de ta bouche; médite-le jour et nuit.")}
+      <div class="btn-row" style="justify-content:center">
+        <button class="btn" onclick="${rejouer}">Rejouer</button>
+        <button class="btn secondary" onclick="menu()">Menu</button>
+      </div>
+    </div>`;
+  window.scrollTo(0, 0);
+}
+
+menu();
+</script>
+</body>
+</html>
