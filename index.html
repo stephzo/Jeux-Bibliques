@@ -90,6 +90,11 @@
 <footer>Citations bibliques : version Louis Segond 1910.</footer>
 
 <script src="questions/foi-et-salut.js"></script>
+<script src="questions/priere.js"></script>
+<script src="questions/jesus.js"></script>
+<script src="questions/heros-at.js"></script>
+<script src="questions/versets.js"></script>
+<script src="questions/personnages.js"></script>
 <script>
 // ============================================================
 //  CONTENU — tout le contenu des jeux est ici, facile à enrichir
@@ -208,82 +213,10 @@ window.THEMES.push({ id: "general", titre: "Culture biblique générale", icone:
 const THEMES = window.THEMES;
 
 // ---------- 2. VERSETS À COMPLÉTER ----------
-const VERSETS = [
-  { ref: "Jean 3:16", avant: "Car Dieu a tant aimé le monde qu'il a donné son Fils unique, afin que quiconque", mot: "croit", apres: "en lui ne périsse point, mais qu'il ait la vie éternelle.",
-    options: ["croit", "prie", "travaille", "espère"],
-    enseignement: "Le salut n'est pas une récompense pour nos efforts : il est reçu en croyant. « Quiconque » signifie que personne n'est exclu." },
-  { ref: "Psaume 23:1", avant: "L'Éternel est mon", mot: "berger", apres: ": je ne manquerai de rien.",
-    options: ["roi", "berger", "rocher", "père"],
-    enseignement: "Un berger guide, nourrit et protège. David, lui-même berger, savait ce que ses brebis attendaient de lui, et il a trouvé tout cela en Dieu." },
-  { ref: "Philippiens 4:13", avant: "Je puis tout par celui qui me", mot: "fortifie", apres: ".",
-    options: ["bénit", "fortifie", "connaît", "appelle"],
-    enseignement: "Paul écrit cela depuis la prison. Ce n'est pas une promesse de réussir tout ce qu'on veut, mais la force de rester fidèle dans l'abondance comme dans le manque (Philippiens 4:12)." },
-  { ref: "Proverbes 3:5", avant: "Confie-toi en l'Éternel de tout ton cœur, Et ne t'appuie pas sur ta", mot: "sagesse", apres: ";",
-    options: ["force", "famille", "sagesse", "richesse"],
-    enseignement: "Faire confiance à Dieu « de tout ton cœur » veut dire ne pas garder un plan B secret. Le verset suivant promet : « il aplanira tes sentiers »." },
-  { ref: "Matthieu 6:33", avant: "Cherchez premièrement le royaume et la", mot: "justice", apres: "de Dieu; et toutes ces choses vous seront données par-dessus.",
-    options: ["paix", "justice", "gloire", "volonté"],
-    enseignement: "Jésus ne dit pas que nos besoins ne comptent pas : il parle de priorité. Quand Dieu est premier, le reste trouve sa place." },
-  { ref: "Hébreux 11:1", avant: "Or la foi est une ferme", mot: "assurance", apres: "des choses qu'on espère, une démonstration de celles qu'on ne voit pas.",
-    options: ["assurance", "émotion", "habitude", "promesse"],
-    enseignement: "La foi n'est pas un sentiment vague : c'est une certitude fondée sur la fidélité de Dieu. Tout Hébreux 11 montre des hommes et des femmes qui ont agi sur cette certitude." },
-  { ref: "Éphésiens 2:8", avant: "Car c'est par la", mot: "grâce", apres: "que vous êtes sauvés, par le moyen de la foi. Et cela ne vient pas de vous, c'est le don de Dieu.",
-    options: ["loi", "grâce", "force", "prière"],
-    enseignement: "La grâce est la faveur que nous ne méritons pas. Le verset 10 ajoute que nous sommes sauvés pour faire de bonnes œuvres, pas par elles." },
-  { ref: "Jean 14:6", avant: "Jésus lui dit: Je suis le chemin, la", mot: "vérité", apres: ", et la vie. Nul ne vient au Père que par moi.",
-    options: ["lumière", "vérité", "porte", "paix"],
-    enseignement: "Jésus ne dit pas qu'il montre un chemin : il dit qu'il est le chemin. Le christianisme est d'abord une relation avec une personne." },
-  { ref: "1 Jean 1:9", avant: "Si nous confessons nos péchés, il est fidèle et", mot: "juste", apres: "pour nous les pardonner, et pour nous purifier de toute iniquité.",
-    options: ["bon", "juste", "lent", "grand"],
-    enseignement: "Dieu pardonne parce qu'il est « juste » : la dette a été payée à la croix. Le pardon n'est donc pas incertain, il est garanti à celui qui confesse." },
-  { ref: "Romains 12:2", avant: "Ne vous conformez pas au siècle présent, mais soyez transformés par le renouvellement de l'", mot: "intelligence", apres: ", afin que vous discerniez quelle est la volonté de Dieu.",
-    options: ["esprit", "intelligence", "église", "cœur"],
-    enseignement: "La transformation commence par la manière de penser. Nourrir sa pensée de la Parole, c'est apprendre à voir le monde comme Dieu le voit." }
-];
+const VERSETS = window.VERSETS;
 
 // ---------- 3. QUI SUIS-JE ? ----------
-const PERSONNAGES = [
-  { nom: "Abraham",
-    indices: ["J'ai quitté mon pays sans savoir où j'allais.", "Dieu m'a promis une descendance aussi nombreuse que les étoiles.", "J'ai eu un fils à 100 ans.", "Je suis appelé « l'ami de Dieu » et le père des croyants."],
-    autres: ["Isaac", "Jacob", "Noé"],
-    ref: "Genèse 15:6", verset: "Abram eut confiance en l'Éternel, qui le lui imputa à justice.",
-    enseignement: "Abraham a été déclaré juste parce qu'il a cru, bien avant la loi de Moïse. Paul s'appuie sur ce verset pour montrer que le salut est par la foi (Romains 4:3)." },
-  { nom: "Moïse",
-    indices: ["Bébé, j'ai été caché dans une corbeille sur le Nil.", "J'ai grandi dans le palais du Pharaon.", "Dieu m'a parlé depuis un buisson ardent.", "J'ai reçu les dix commandements sur le mont Sinaï."],
-    autres: ["Aaron", "Josué", "Joseph"],
-    ref: "Exode 3:12", verset: "Dieu dit: Je serai avec toi.",
-    enseignement: "Moïse a avancé toutes ses excuses : « Qui suis-je ? », « Je n'ai pas la parole facile ». Dieu n'a pas répondu en le flattant, mais en promettant sa présence." },
-  { nom: "Ruth",
-    indices: ["Je suis une étrangère, venue du pays de Moab.", "Je suis restée fidèle à ma belle-mère après la mort de mon mari.", "J'ai glané des épis dans le champ de Boaz.", "Je suis l'arrière-grand-mère du roi David."],
-    autres: ["Esther", "Naomi", "Rahab"],
-    ref: "Ruth 1:16", verset: "Où tu iras j'irai, où tu demeureras je demeurerai; ton peuple sera mon peuple, et ton Dieu sera mon Dieu.",
-    enseignement: "Une étrangère entre dans la lignée du Messie (Matthieu 1:5). La fidélité dans les petites choses et l'attachement au vrai Dieu ouvrent des portes que nul n'imagine." },
-  { nom: "Daniel",
-    indices: ["J'ai été emmené en captivité à Babylone dans ma jeunesse.", "J'ai refusé de me souiller avec les mets du roi.", "Dieu m'a donné d'interpréter les songes des rois.", "J'ai passé une nuit dans la fosse aux lions."],
-    autres: ["Ézéchiel", "Néhémie", "Jérémie"],
-    ref: "Daniel 6:10", verset: "Trois fois le jour il se mettait à genoux, il priait, et il louait son Dieu, comme il le faisait auparavant.",
-    enseignement: "« Comme il le faisait auparavant » : la fidélité de Daniel dans l'épreuve venait d'une habitude de prière bâtie bien avant la crise." },
-  { nom: "Esther",
-    indices: ["Je suis orpheline, élevée par mon cousin Mardochée.", "Je suis devenue reine de Perse.", "J'ai demandé à mon peuple de jeûner trois jours pour moi.", "Je suis allée vers le roi sans être appelée, au péril de ma vie."],
-    autres: ["Ruth", "Débora", "Anne"],
-    ref: "Esther 4:14", verset: "Et qui sait si ce n'est pas pour un temps comme celui-ci que tu es parvenue à la royauté?",
-    enseignement: "Le nom de Dieu n'apparaît pas une seule fois dans le livre d'Esther, et pourtant sa main est partout. Dieu place ses enfants là où ils sont pour un but." },
-  { nom: "Joseph",
-    indices: ["Mes frères étaient jaloux de ma tunique de plusieurs couleurs.", "J'ai été vendu comme esclave en Égypte.", "J'ai été emprisonné injustement.", "Je suis devenu gouverneur de l'Égypte et j'ai sauvé ma famille de la famine."],
-    autres: ["Benjamin", "Moïse", "Daniel"],
-    ref: "Genèse 50:20", verset: "Vous aviez médité de me faire du mal: Dieu l'a changé en bien.",
-    enseignement: "Joseph a pardonné à ceux qui l'avaient trahi, parce qu'il voyait la main de Dieu au-dessus de leur méchanceté. Le pardon libère celui qui pardonne." },
-  { nom: "Pierre",
-    indices: ["J'étais pêcheur sur le lac de Galilée.", "J'ai marché sur l'eau, puis j'ai commencé à enfoncer.", "J'ai renié mon maître trois fois.", "J'ai prêché à la Pentecôte et trois mille personnes ont cru."],
-    autres: ["André", "Jean", "Jacques"],
-    ref: "Matthieu 16:16", verset: "Simon Pierre répondit: Tu es le Christ, le Fils du Dieu vivant.",
-    enseignement: "Le même homme qui a renié Jésus est devenu une colonne de l'Église. Le Saint-Esprit transforme la faiblesse en audace (Actes 4:13)." },
-  { nom: "Paul",
-    indices: ["Je persécutais l'Église.", "Jésus m'est apparu sur le chemin de Damas.", "J'ai fait plusieurs voyages missionnaires.", "J'ai écrit de nombreuses lettres du Nouveau Testament."],
-    autres: ["Barnabas", "Timothée", "Silas"],
-    ref: "Galates 2:20", verset: "J'ai été crucifié avec Christ; et si je vis, ce n'est plus moi qui vis, c'est Christ qui vit en moi.",
-    enseignement: "Personne n'est trop loin pour la grâce de Dieu. Celui qui détruisait l'Église est devenu l'un de ses plus grands bâtisseurs." }
-];
+const PERSONNAGES = window.PERSONNAGES;
 
 // ============================================================
 //  MOTEUR DE JEU
@@ -339,15 +272,15 @@ function menu() {
     <div class="menu">
       <button class="menu-card" onclick="choisirTheme()">
         <div class="icon">📖</div><h2>Quiz biblique</h2>
-        <p>Par thème et par niveau, avec le verset et un enseignement à chaque réponse.</p>${rec("quiz")}
+        <p>${THEMES.reduce((n, t) => n + t.questions.length, 0)} questions par thème et par niveau, avec le verset et un enseignement à chaque réponse.</p>${rec("quiz")}
       </button>
       <button class="menu-card" onclick="demarrerVersets()">
         <div class="icon">✍️</div><h2>Versets à compléter</h2>
-        <p>Retrouve le mot manquant et grave la Parole dans ton cœur.</p>${rec("versets")}
+        <p>${VERSETS.length} versets : retrouve le mot manquant et grave la Parole dans ton cœur.</p>${rec("versets")}
       </button>
       <button class="menu-card" onclick="demarrerQuiSuisJe()">
         <div class="icon">🕵️</div><h2>Qui suis-je ?</h2>
-        <p>Devine le personnage biblique avec le moins d'indices possible.</p>${rec("quisuisje")}
+        <p>${PERSONNAGES.length} personnages : devine qui se cache derrière les indices.</p>${rec("quisuisje")}
       </button>
     </div>`;
   window.scrollTo(0, 0);
@@ -420,7 +353,7 @@ function repondreQuiz(choix) {
 
 // ---------- VERSETS ----------
 function demarrerVersets() {
-  partie = { jeu: "versets", items: melanger(VERSETS), i: 0, score: 0, bonnes: 0 };
+  partie = { jeu: "versets", items: melanger(VERSETS).slice(0, 10), i: 0, score: 0, bonnes: 0 };
   afficherVerset();
 }
 
@@ -432,7 +365,7 @@ function afficherVerset() {
     <div class="card">
       ${barre(partie.i, partie.items.length)}
       <p class="muted" style="margin:0 0 6px"><b>${v.ref}</b></p>
-      <p class="verse-text">« ${v.avant} <span class="blank" id="trou">?</span> ${v.apres} »</p>
+      <p class="verse-text">« ${v.avant}${/['’]$/.test(v.avant) ? "" : " "}<span class="blank" id="trou">?</span>${/^[,.)]/.test(v.apres) ? "" : " "}${v.apres} »</p>
       <div class="options">${ordre.map(o => `<button class="opt" data-idx="${o.idx}" onclick="repondreVerset(${o.idx}, ${bonneIdx})">${o.t}</button>`).join("")}</div>
       <div id="fb"></div>
     </div>`;
@@ -456,7 +389,7 @@ function repondreVerset(choix, bonne) {
 
 // ---------- QUI SUIS-JE ----------
 function demarrerQuiSuisJe() {
-  partie = { jeu: "quisuisje", items: melanger(PERSONNAGES), i: 0, score: 0, bonnes: 0, indice: 1 };
+  partie = { jeu: "quisuisje", items: melanger(PERSONNAGES).slice(0, 10), i: 0, score: 0, bonnes: 0, indice: 1 };
   afficherPersonnage();
 }
 
