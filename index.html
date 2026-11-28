@@ -89,6 +89,7 @@
 <div id="app"></div>
 <footer>Citations bibliques : version Louis Segond 1910.</footer>
 
+<script src="questions/foi-et-salut.js"></script>
 <script>
 // ============================================================
 //  CONTENU — tout le contenu des jeux est ici, facile à enrichir
@@ -103,7 +104,8 @@ const VERSETS_DU_JOUR = [
 ];
 
 // ---------- 1. QUIZ ----------
-const QUIZ = [
+// Les autres thèmes sont dans le dossier questions/
+const QUIZ_GENERAL = [
   // FACILE
   { niveau: "facile", q: "Qui a construit l'arche pour échapper au déluge ?",
     options: ["Noé", "Abraham", "Moïse", "Élie"], bonne: 0,
@@ -200,6 +202,10 @@ const QUIZ = [
     enseignement: "66 livres (39 dans l'Ancien Testament, 27 dans le Nouveau), écrits par une quarantaine d'auteurs sur environ 1 500 ans, et pourtant un seul message : Dieu sauve par Jésus-Christ.",
     application: "Lis la Bible comme une seule histoire qui mène à Jésus." }
 ];
+window.THEMES = window.THEMES || [];
+window.THEMES.push({ id: "general", titre: "Culture biblique générale", icone: "📖",
+  description: "Un peu de tout, de la Genèse aux Évangiles", questions: QUIZ_GENERAL });
+const THEMES = window.THEMES;
 
 // ---------- 2. VERSETS À COMPLÉTER ----------
 const VERSETS = [
@@ -331,9 +337,9 @@ function menu() {
     </div>
     <div class="verse-of-day">« ${v.texte} »<small>${v.ref}</small></div>
     <div class="menu">
-      <button class="menu-card" onclick="choisirNiveau()">
+      <button class="menu-card" onclick="choisirTheme()">
         <div class="icon">📖</div><h2>Quiz biblique</h2>
-        <p>Questions par niveau, avec le verset et un enseignement à chaque réponse.</p>${rec("quiz")}
+        <p>Par thème et par niveau, avec le verset et un enseignement à chaque réponse.</p>${rec("quiz")}
       </button>
       <button class="menu-card" onclick="demarrerVersets()">
         <div class="icon">✍️</div><h2>Versets à compléter</h2>
@@ -348,30 +354,45 @@ function menu() {
 }
 
 // ---------- QUIZ ----------
-function choisirNiveau() {
+function choisirTheme() {
   partie = null;
   app.innerHTML = `${entete("Quiz biblique")}
     <div class="card">
-      <p class="question">Choisis un niveau</p>
-      <div class="levels">
-        <button class="opt" onclick="demarrerQuiz('facile')">🌱 Facile <span class="muted">— pour tous, enfants compris</span></button>
-        <button class="opt" onclick="demarrerQuiz('moyen')">🌿 Moyen <span class="muted">— pour ceux qui lisent la Bible</span></button>
-        <button class="opt" onclick="demarrerQuiz('difficile')">🌳 Difficile <span class="muted">— pour approfondir</span></button>
-        <button class="opt" onclick="demarrerQuiz('tous')">🔀 Tous niveaux mélangés</button>
-      </div>
+      <p class="question">Choisis un thème</p>
+      <div class="levels">${THEMES.map(t => `<button class="opt" onclick="choisirNiveau('${t.id}')">${t.icone} <b>${t.titre}</b><br><span class="muted">${t.description} · ${t.questions.length} questions</span></button>`).join("")}</div>
     </div>`;
+  window.scrollTo(0, 0);
 }
 
-function demarrerQuiz(niveau) {
-  const liste = niveau === "tous" ? QUIZ : QUIZ.filter(q => q.niveau === niveau);
-  partie = { jeu: "quiz", items: melanger(liste).slice(0, 10), i: 0, score: 0, bonnes: 0 };
+function choisirNiveau(themeId) {
+  partie = null;
+  const t = THEMES.find(x => x.id === themeId);
+  const nb = n => t.questions.filter(q => q.niveau === n).length;
+  app.innerHTML = `${entete(t.titre)}
+    <div class="card">
+      <p class="question">Choisis un niveau</p>
+      <div class="levels">
+        <button class="opt" onclick="demarrerQuiz('${t.id}','facile')">🌱 Facile <span class="muted">— pour tous, enfants compris · ${nb("facile")} questions</span></button>
+        <button class="opt" onclick="demarrerQuiz('${t.id}','moyen')">🌿 Moyen <span class="muted">— pour ceux qui lisent la Bible · ${nb("moyen")} questions</span></button>
+        <button class="opt" onclick="demarrerQuiz('${t.id}','difficile')">🌳 Difficile <span class="muted">— pour approfondir · ${nb("difficile")} questions</span></button>
+        <button class="opt" onclick="demarrerQuiz('${t.id}','tous')">🔀 Tous niveaux mélangés</button>
+      </div>
+      <button class="btn secondary" onclick="choisirTheme()">← Autres thèmes</button>
+    </div>`;
+  window.scrollTo(0, 0);
+}
+
+function demarrerQuiz(themeId, niveau) {
+  const t = THEMES.find(x => x.id === themeId);
+  const liste = niveau === "tous" ? t.questions : t.questions.filter(q => q.niveau === niveau);
+  partie = { jeu: "quiz", themeId, niveau, titre: t.titre, items: melanger(liste).slice(0, 10), i: 0, score: 0, bonnes: 0 };
   afficherQuestion();
 }
 
 function afficherQuestion() {
   const q = partie.items[partie.i];
   const ordre = melanger(q.options.map((t, idx) => ({ t, idx })));
-  app.innerHTML = `${entete("Quiz biblique")}
+  app.innerHTML = `${entete(partie.titre)}
     <div class="card">
       ${barre(partie.i, partie.items.length)}
       <p class="question">${q.q}</p>
@@ -383,11 +404,12 @@ function afficherQuestion() {
 
 function repondreQuiz(choix) {
   const q = partie.items[partie.i];
-  const ok = choix === q.bonne;
+  const bonne = q.bonne || 0;
+  const ok = choix === bonne;
   if (ok) { partie.score += 10; partie.bonnes++; }
-  marquerOptions(q.bonne, choix);
+  marquerOptions(bonne, choix);
   document.getElementById("fb").innerHTML = `<div class="feedback">
-      <div class="verdict ${ok ? "good" : "bad"}">${ok ? "Bonne réponse ! +10" : "Pas tout à fait. La réponse était : " + q.options[q.bonne]}</div>
+      <div class="verdict ${ok ? "good" : "bad"}">${ok ? "Bonne réponse ! +10" : "Pas tout à fait. La réponse était : " + q.options[bonne]}</div>
       ${blocEcriture(q.ref, q.verset)}
       <div class="teaching"><h3>Enseignement</h3><p>${q.enseignement}</p>
       <h3>Pour ma vie</h3><p>${q.application}</p></div>
@@ -503,7 +525,7 @@ function resultat() {
     : ratio >= 0.7 ? "Très bien ! Tu connais bien les Écritures."
     : ratio >= 0.4 ? "Bon travail. Chaque partie te fait grandir."
     : "Ne te décourage pas : relis les enseignements et réessaie.";
-  const rejouer = { quiz: "choisirNiveau()", versets: "demarrerVersets()", quisuisje: "demarrerQuiSuisJe()" }[partie.jeu];
+  const rejouer = { quiz: `demarrerQuiz('${partie.themeId}','${partie.niveau}')`, versets: "demarrerVersets()", quisuisje: "demarrerQuiSuisJe()" }[partie.jeu];
   app.innerHTML = `${entete("Résultat")}
     <div class="card result">
       <p class="muted">Bonnes réponses : ${partie.bonnes} / ${total}</p>
