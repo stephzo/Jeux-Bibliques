@@ -16,6 +16,8 @@ Chaque jour, un passage biblique avec cinq étapes : lire, comprendre, réfléch
   - Culture biblique générale (15 questions)
 - **Versets à compléter** : plus de 100 versets clés, de la Genèse à l'Apocalypse, chacun avec une méditation.
 - **Qui suis-je ?** : 100 personnages bibliques à deviner avec le moins d'indices possible.
+- **Mots croisés** : une nouvelle grille à chaque partie, tirée d'une banque de mots bibliques avec leurs définitions (`questions/mots-croises.js`).
+- **Anagrammes** : remettre les lettres dans l'ordre pour retrouver un mot de la Bible, à partir de la même banque de mots.
 
 Chaque partie tire 10 éléments au hasard. Les meilleurs scores sont gardés sur l'appareil.
 
