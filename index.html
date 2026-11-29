@@ -17,6 +17,40 @@
     --bad: #b3362f;
     --bad-soft: #f9e4e2;
     --line: #e6dccf;
+    --on-accent: #ffffff;
+    --featured-sub: #f7ead9;
+  }
+  :root[data-mode="sombre"] {
+    --bg: #16120e;
+    --card: #221c17;
+    --ink: #f2eae0;
+    --muted: #b5a899;
+    --accent: #e3a45f;
+    --accent-soft: #3a2c1f;
+    --good: #72d29b;
+    --good-soft: #1d3328;
+    --bad: #f28b80;
+    --bad-soft: #3e2321;
+    --line: #3b3129;
+    --on-accent: #1a120b;
+    --featured-sub: #3a2614;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-mode="clair"]) {
+    --bg: #16120e;
+    --card: #221c17;
+    --ink: #f2eae0;
+    --muted: #b5a899;
+    --accent: #e3a45f;
+    --accent-soft: #3a2c1f;
+    --good: #72d29b;
+    --good-soft: #1d3328;
+    --bad: #f28b80;
+    --bad-soft: #3e2321;
+    --line: #3b3129;
+    --on-accent: #1a120b;
+    --featured-sub: #3a2614;
+    }
   }
   * { box-sizing: border-box; }
   body {
@@ -53,7 +87,7 @@
   .options { display: grid; gap: 10px; }
   .opt {
     width: 100%; text-align: left; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line);
-    background: #fff; font: inherit; color: inherit; cursor: pointer;
+    background: var(--card); font: inherit; color: inherit; cursor: pointer;
   }
   .opt:hover:not(:disabled) { border-color: var(--accent); }
   .opt.correct { background: var(--good-soft); border-color: var(--good); }
@@ -68,7 +102,7 @@
   .teaching h3 { font-size: .95rem; margin: 12px 0 4px; color: var(--accent); }
   .teaching p { margin: 0 0 6px; }
   .btn {
-    display: inline-block; border: none; background: var(--accent); color: #fff; padding: 12px 18px; border-radius: 10px;
+    display: inline-block; border: none; background: var(--accent); color: var(--on-accent); padding: 12px 18px; border-radius: 10px;
     font: inherit; font-weight: 600; cursor: pointer; margin-top: 12px;
   }
   .btn.secondary { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
@@ -82,14 +116,16 @@
   .result { text-align: center; }
   .result .big { font-size: 2.6rem; font-weight: 800; color: var(--accent); margin: 8px 0; }
   .muted { color: var(--muted); }
-  .menu-card.featured { background: var(--accent); color: #fff; border-color: var(--accent); }
-  .menu-card.featured p, .menu-card.featured .best { color: #f7ead9; }
+  .menu-card.featured { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+  .menu-card.featured p, .menu-card.featured .best { color: var(--featured-sub); }
+  .mode-btn { position: absolute; top: 14px; right: 14px; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: .85rem; cursor: pointer; }
+  #app { position: relative; }
   .step { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 12px; }
   .step h3 { margin: 0 0 6px; font-size: 1rem; color: var(--accent); }
   .step ol, .step ul { margin: 0; padding-left: 20px; }
   .step li { margin-bottom: 6px; }
   .prayer { font-style: italic; font-family: Georgia, serif; }
-  textarea { width: 100%; min-height: 120px; font: inherit; font-size: 16px; padding: 10px; border-radius: 10px; border: 1px solid var(--line); resize: vertical; }
+  textarea { background: var(--card); color: var(--ink); width: 100%; min-height: 120px; font: inherit; font-size: 16px; padding: 10px; border-radius: 10px; border: 1px solid var(--line); resize: vertical; }
   .saved { color: var(--good); font-size: .9rem; margin-left: 8px; }
   .done-badge { display: inline-block; background: var(--good-soft); color: var(--good); border-radius: 999px; padding: 2px 10px; font-size: .85rem; font-weight: 600; }
   .note { white-space: pre-wrap; background: var(--accent-soft); border-radius: 10px; padding: 10px 12px; margin-top: 6px; }
@@ -97,6 +133,7 @@
 </style>
 </head>
 <body>
+<script>try { var m = localStorage.getItem("mode"); if (m) document.documentElement.dataset.mode = m; } catch (e) {}</script>
 <div id="app"></div>
 <footer>Citations bibliques : version Louis Segond 1910.</footer>
 
@@ -276,6 +313,7 @@ function menu() {
   const v = VERSETS_DU_JOUR[new Date().getDate() % VERSETS_DU_JOUR.length];
   const rec = k => { const r = lireRecord(k); return r ? `<div class="best">Meilleur score : ${r} pts</div>` : ""; };
   app.innerHTML = `
+    <button class="mode-btn" onclick="changerMode()">${modeSombre() ? "☀️ Mode clair" : "🌙 Mode sombre"}</button>
     <div class="hero">
       <h1>Jeux Bibliques</h1>
       <p>Méditer, jouer et apprendre la Parole de Dieu</p>
@@ -571,6 +609,19 @@ function copierCarnet() {
   try {
     navigator.clipboard.writeText(texte).then(() => { ok.textContent = "✓ Copié"; }, () => { ok.textContent = "Copie impossible ici"; });
   } catch (e) { ok.textContent = "Copie impossible ici"; }
+}
+
+// ---------- MODE CLAIR / SOMBRE ----------
+function modeSombre() {
+  const m = document.documentElement.dataset.mode;
+  if (m) return m === "sombre";
+  return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+}
+function changerMode() {
+  const nouveau = modeSombre() ? "clair" : "sombre";
+  document.documentElement.dataset.mode = nouveau;
+  ecrire("mode", nouveau);
+  menu();
 }
 
 menu();
