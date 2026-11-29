@@ -82,6 +82,17 @@
   .result { text-align: center; }
   .result .big { font-size: 2.6rem; font-weight: 800; color: var(--accent); margin: 8px 0; }
   .muted { color: var(--muted); }
+  .menu-card.featured { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .menu-card.featured p, .menu-card.featured .best { color: #f7ead9; }
+  .step { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 12px; }
+  .step h3 { margin: 0 0 6px; font-size: 1rem; color: var(--accent); }
+  .step ol, .step ul { margin: 0; padding-left: 20px; }
+  .step li { margin-bottom: 6px; }
+  .prayer { font-style: italic; font-family: Georgia, serif; }
+  textarea { width: 100%; min-height: 120px; font: inherit; font-size: 16px; padding: 10px; border-radius: 10px; border: 1px solid var(--line); resize: vertical; }
+  .saved { color: var(--good); font-size: .9rem; margin-left: 8px; }
+  .done-badge { display: inline-block; background: var(--good-soft); color: var(--good); border-radius: 999px; padding: 2px 10px; font-size: .85rem; font-weight: 600; }
+  .note { white-space: pre-wrap; background: var(--accent-soft); border-radius: 10px; padding: 10px 12px; margin-top: 6px; }
   footer { text-align: center; color: var(--muted); font-size: .8rem; margin-top: 32px; }
 </style>
 </head>
@@ -95,6 +106,7 @@
 <script src="questions/heros-at.js"></script>
 <script src="questions/versets.js"></script>
 <script src="questions/personnages.js"></script>
+<script src="questions/meditations.js"></script>
 <script>
 // ============================================================
 //  CONTENU — tout le contenu des jeux est ici, facile à enrichir
@@ -241,11 +253,11 @@ function ecrireRecord(cle, val) {
   try { if (val > lireRecord(cle)) localStorage.setItem("record-" + cle, String(val)); } catch (e) {}
 }
 
-function entete(titre) {
+function entete(titre, sansScore) {
   return `<header class="top">
     <button class="btn secondary" style="margin:0;padding:6px 12px" onclick="menu()">← Menu</button>
     <h1>${titre}</h1>
-    <span class="score-pill">${partie ? partie.score : 0} pts</span>
+    ${sansScore ? "<span></span>" : `<span class="score-pill">${partie ? partie.score : 0} pts</span>`}
   </header>`;
 }
 
@@ -266,10 +278,14 @@ function menu() {
   app.innerHTML = `
     <div class="hero">
       <h1>Jeux Bibliques</h1>
-      <p>Jouer, apprendre et méditer la Parole de Dieu</p>
+      <p>Méditer, jouer et apprendre la Parole de Dieu</p>
     </div>
     <div class="verse-of-day">« ${v.texte} »<small>${v.ref}</small></div>
     <div class="menu">
+      <button class="menu-card featured" onclick="mediter()">
+        <div class="icon">🕯️</div><h2>Méditation du jour</h2>
+        <p>« ${MEDITATIONS[indexDuJour()].titre} » — un passage, des questions pour réfléchir, une prière et ton carnet personnel.</p>${nbMeditees() ? `<div class="best">${nbMeditees()} méditation(s) faite(s)</div>` : ""}
+      </button>
       <button class="menu-card" onclick="choisirTheme()">
         <div class="icon">📖</div><h2>Quiz biblique</h2>
         <p>${THEMES.reduce((n, t) => n + t.questions.length, 0)} questions par thème et par niveau, avec le verset et un enseignement à chaque réponse.</p>${rec("quiz")}
@@ -471,6 +487,90 @@ function resultat() {
       </div>
     </div>`;
   window.scrollTo(0, 0);
+}
+
+// ---------- MÉDITATION ----------
+const MEDITATIONS = window.MEDITATIONS;
+const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+
+function indexDuJour() {
+  const d = new Date();
+  const jours = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+  return jours % MEDITATIONS.length;
+}
+function lire(cle, defaut) { try { const v = localStorage.getItem(cle); return v === null ? defaut : v; } catch (e) { return defaut; } }
+function ecrire(cle, val) { try { localStorage.setItem(cle, val); return true; } catch (e) { return false; } }
+function faites() { try { return JSON.parse(lire("meditations-faites", "[]")); } catch (e) { return []; } }
+function nbMeditees() { return faites().length; }
+function echapper(t) { return String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]); }
+
+function mediter(i) {
+  partie = null;
+  if (i === undefined) i = indexDuJour();
+  i = (i + MEDITATIONS.length) % MEDITATIONS.length;
+  const m = MEDITATIONS[i];
+  const d = new Date();
+  const estAujourdhui = i === indexDuJour();
+  const fait = faites().includes(i);
+  app.innerHTML = `${entete("Méditation", true)}
+    <div class="card">
+      <p class="muted" style="margin:0">${estAujourdhui ? `Aujourd'hui, ${d.getDate()} ${MOIS[d.getMonth()]}` : `Méditation ${i + 1} sur ${MEDITATIONS.length}`} ${fait ? '<span class="done-badge">✓ Méditée</span>' : ""}</p>
+      <h2 style="font-family:Georgia,serif;color:var(--accent);margin:6px 0 10px">${m.titre}</h2>
+      ${blocEcriture(m.ref, m.texte)}
+      <div class="step"><h3>1. Lire</h3><p>Lis le passage lentement, deux fois, si possible à voix haute. Remarque le mot ou la phrase qui te touche le plus.</p></div>
+      <div class="step"><h3>2. Comprendre</h3><p>${m.explication}</p></div>
+      <div class="step"><h3>3. Réfléchir</h3><ol>${m.questions.map(q => `<li>${q}</li>`).join("")}</ol></div>
+      <div class="step"><h3>4. Prier</h3><p class="prayer">${m.priere}</p><p class="muted">Continue avec tes propres mots.</p></div>
+      <div class="step"><h3>5. Agir</h3><p>${m.action}</p></div>
+      <div class="step"><h3>Mon carnet</h3>
+        <p class="muted">Écris ce que Dieu t'a montré, ta prière, ou ta décision. Tes notes restent sur ce téléphone.</p>
+        <textarea id="note" placeholder="Ce que je retiens aujourd'hui...">${echapper(lire("note-" + i, ""))}</textarea>
+        <div class="btn-row">
+          <button class="btn" onclick="enregistrer(${i})">Enregistrer${fait ? "" : " et marquer comme méditée"}</button>
+          <span id="ok" class="saved" style="align-self:center"></span>
+        </div>
+      </div>
+    </div>
+    <div class="btn-row" style="justify-content:space-between">
+      <button class="btn secondary" onclick="mediter(${i - 1})">← Précédente</button>
+      <button class="btn secondary" onclick="carnet()">Mon carnet</button>
+      <button class="btn secondary" onclick="mediter(${i + 1})">Suivante →</button>
+    </div>`;
+  window.scrollTo(0, 0);
+}
+
+function enregistrer(i) {
+  const texte = document.getElementById("note").value;
+  const ok = ecrire("note-" + i, texte);
+  const f = faites();
+  if (!f.includes(i)) { f.push(i); ecrire("meditations-faites", JSON.stringify(f)); }
+  document.getElementById("ok").textContent = ok ? "✓ Enregistré" : "Impossible d'enregistrer sur cet appareil";
+}
+
+function carnet() {
+  partie = null;
+  const notes = MEDITATIONS.map((m, i) => ({ m, i, t: lire("note-" + i, "") })).filter(x => x.t.trim());
+  app.innerHTML = `${entete("Mon carnet", true)}
+    <div class="card">
+      <p class="muted" style="margin-top:0">${nbMeditees()} méditation(s) faite(s) sur ${MEDITATIONS.length}.</p>
+      ${notes.length ? notes.map(x => `<div class="step"><h3><a href="#" onclick="mediter(${x.i});return false" style="color:inherit">${x.m.titre}</a> <span class="muted" style="font-weight:400">· ${x.m.ref}</span></h3><div class="note">${echapper(x.t)}</div></div>`).join("")
+        : `<p>Ton carnet est encore vide. Après une méditation, écris ce que Dieu t'a montré et appuie sur « Enregistrer ».</p>`}
+      <div class="btn-row">
+        <button class="btn" onclick="mediter()">Méditation du jour</button>
+        ${notes.length ? `<button class="btn secondary" onclick="copierCarnet()">Copier tout le carnet</button>` : ""}
+        <span id="ok" class="saved" style="align-self:center"></span>
+      </div>
+    </div>`;
+  window.scrollTo(0, 0);
+}
+
+function copierCarnet() {
+  const texte = MEDITATIONS.map((m, i) => ({ m, t: lire("note-" + i, "") })).filter(x => x.t.trim())
+    .map(x => `${x.m.titre} (${x.m.ref})\n${x.t}`).join("\n\n");
+  const ok = document.getElementById("ok");
+  try {
+    navigator.clipboard.writeText(texte).then(() => { ok.textContent = "✓ Copié"; }, () => { ok.textContent = "Copie impossible ici"; });
+  } catch (e) { ok.textContent = "Copie impossible ici"; }
 }
 
 menu();
